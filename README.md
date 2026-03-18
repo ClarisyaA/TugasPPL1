@@ -1,38 +1,19 @@
-# 📦 Inventory API
+# Inventory Management API (Tugas PPL 1)
 
-API Manajemen Inventori Barang — RESTful API sederhana untuk mengelola data barang (CRUD), dibangun dengan Node.js + Express, terkontainerisasi dengan Docker, dan dilengkapi CI/CD via GitHub Actions.
-
----
-
-## 1. Deskripsi Project
-
-API ini digunakan untuk mengelola inventori barang di sebuah gudang atau toko. Pengguna dapat melakukan operasi CRUD (Create, Read, Update, Delete) terhadap data barang seperti nama, jumlah stok, harga, dan kategori.
+## Deskripsi
+Repository ini berisi tugas mata kuliah Proyek Perangkat Lunak 1. Sistem yang dibuat adalah REST API sederhana untuk manajemen data inventori barang. API ini dibangun menggunakan Node.js (Express), dibungkus menggunakan Docker, dan sudah terintegrasi dengan GitHub Actions untuk CI (Unit Testing) dan CS (Security Scan).
+Data disimpan sementara di dalam memori (array) sesuai kebutuhan minimal tugas.
 
 ---
 
-## 2. Dokumentasi API
+## Dokumentasi API
 
-### Base URL
-```
-http://localhost:3000
-```
+Base URL: `http://localhost:3000/api`
 
-### Endpoint List
-
-| Method | Endpoint          | Deskripsi              |
-|--------|-------------------|------------------------|
-| GET    | /api/items        | Ambil semua barang     |
-| GET    | /api/items/:id    | Ambil barang by ID     |
-| POST   | /api/items        | Tambah barang baru     |
-| PUT    | /api/items/:id    | Update barang by ID    |
-| DELETE | /api/items/:id    | Hapus barang by ID     |
-| GET    | /health           | Health check           |
-
----
-
-### Format Response
-
-#### ✅ Success Response
+### 1. Get All Items
+- URL: `/items`
+- Method: `GET`
+- Response Success (200 OK):
 ```json
 {
   "success": true,
@@ -44,12 +25,36 @@ http://localhost:3000
       "quantity": 10,
       "price": 15000000,
       "category": "Electronics"
+    },
+    {
+      "id": 2,
+      "name": "Mouse",
+      "quantity": 50,
+      "price": 250000,
+      "category": "Electronics"
     }
   ]
 }
 ```
 
-#### ❌ Error Response
+### 2. Get Item by ID
+- URL: `/items/:id`
+- Method: `GET`
+- Response Success (200 OK):
+```json
+{
+  "success": true,
+  "message": "Item retrieved successfully",
+  "data": {
+    "id": 1,
+    "name": "Laptop",
+    "quantity": 10,
+    "price": 15000000,
+    "category": "Electronics"
+  }
+}
+```
+- Response Error (404 Not Found):
 ```json
 {
   "success": false,
@@ -58,11 +63,10 @@ http://localhost:3000
 }
 ```
 
----
-
-### Contoh Request
-
-#### POST /api/items — Tambah barang
+### 3. Create New Item
+- URL: `/items`
+- Method: `POST`
+- Body Request (JSON):
 ```json
 {
   "name": "Keyboard Mechanical",
@@ -71,8 +75,33 @@ http://localhost:3000
   "category": "Electronics"
 }
 ```
+- Response Success (201 Created):
+```json
+{
+  "success": true,
+  "message": "Item created successfully",
+  "data": {
+    "id": 3,
+    "name": "Keyboard Mechanical",
+    "quantity": 25,
+    "price": 750000,
+    "category": "Electronics"
+  }
+}
+```
+- Response Error (400 Bad Request):
+```json
+{
+  "success": false,
+  "message": "name, quantity, price, category are required",
+  "data": null
+}
+```
 
-#### PUT /api/items/1 — Update barang
+### 4. Update Item
+- URL: `/items/:id`
+- Method: `PUT`
+- Body Request (JSON):
 ```json
 {
   "name": "Laptop Pro",
@@ -81,119 +110,127 @@ http://localhost:3000
   "category": "Electronics"
 }
 ```
+- Response Success (200 OK):
+```json
+{
+  "success": true,
+  "message": "Item updated successfully",
+  "data": {
+    "id": 1,
+    "name": "Laptop Pro",
+    "quantity": 5,
+    "price": 20000000,
+    "category": "Electronics"
+  }
+}
+```
+- Response Error (404 Not Found):
+```json
+{
+  "success": false,
+  "message": "Item not found",
+  "data": null
+}
+```
+
+### 5. Delete Item
+- URL: `/items/:id`
+- Method: `DELETE`
+- Response Success (200 OK):
+```json
+{
+  "success": true,
+  "message": "Item deleted successfully",
+  "data": null
+}
+```
+- Response Error (404 Not Found):
+```json
+{
+  "success": false,
+  "message": "Item not found",
+  "data": null
+}
+```
+
+### 6. Health Check
+- URL: `/health`
+- Method: `GET`
+- Response Success (200 OK):
+```json
+{
+  "status": "OK",
+  "timestamp": "2026-03-18T09:00:00.000Z"
+}
+```
 
 ---
 
-## 3. Panduan Instalasi (Docker)
+## Cara Menjalankan Aplikasi (Docker)
 
-### Prasyarat
-- Docker terinstall
-- Docker Compose terinstall
+Pastikan sistem kamu sudah terinstall Docker dan Docker Compose.
 
-### Langkah Menjalankan
-
+1. Clone repo ini ke lokal:
 ```bash
-# 1. Clone repository
 git clone https://github.com/ClarisyaA/TugasPPL1.git
-cd inventory-api
+cd TugasPPL1
+```
 
-# 2. Jalankan dengan Docker Compose
+2. Build dan jalankan container:
+```bash
 docker-compose up --build
+```
 
-# 3. API siap diakses
-curl http://localhost:3000/health
+3. Test API via Postman atau browser di `http://localhost:3000/api/items`
+
+4. Untuk mematikan container:
+```bash
+docker-compose down
 ```
 
 ### Informasi Port
 
-| Port Host | Port Container | Keterangan     |
-|-----------|----------------|----------------|
-| 3000      | 3000           | API endpoint   |
-
-### Tanpa Docker (Development)
-```bash
-npm install
-npm run dev
-```
+| Port Host | Port Container | Keterangan   |
+|-----------|----------------|--------------|
+| 3000      | 3000           | API endpoint |
 
 ---
 
-## 4. Alur Kerja Git
+## Git Workflow & Standar Commit
 
-### Branch yang Digunakan
+Repository ini menerapkan Feature Branch Flow:
+- `main`: Kode stabil untuk production.
+- `develop`: Branch integrasi utama.
+- `feature/*`: Branch untuk pengerjaan fitur spesifik.
 
-| Branch           | Fungsi                                    |
-|------------------|-------------------------------------------|
-| `main`           | Branch produksi, stabil                   |
-| `develop`        | Branch integrasi, staging                 |
-| `feature/xxx`    | Branch pengembangan fitur baru            |
+Format commit wajib mengikuti standar Conventional Commits:
 
-### Alur Feature Branch Flow
-```
-feature/add-item → develop → main
-```
-
-### Conventional Commits
-
-Format: `type(scope): deskripsi`
-
-| Type     | Contoh                                          |
-|----------|-------------------------------------------------|
-| feat     | `feat: add POST /api/items endpoint`            |
-| fix      | `fix: handle 404 on item not found`             |
-| docs     | `docs: update README with API documentation`    |
-| test     | `test: add unit test for DELETE endpoint`       |
-| chore    | `chore: add Dockerfile and docker-compose`      |
-| ci       | `ci: add GitHub Actions workflow`               |
+| Type  | Contoh                                            |
+|-------|---------------------------------------------------|
+| feat  | `feat: add CRUD API endpoints for inventory items` |
+| fix   | `fix: handle 404 on item not found`               |
+| docs  | `docs: add README with full documentation`        |
+| test  | `test: add unit tests for all API endpoints`      |
+| chore | `chore: add Dockerfile for containerization`      |
+| ci    | `ci: add GitHub Actions workflow for unit testing`|
 
 ---
 
-## 5. Status Automasi (GitHub Actions)
+## Otomatisasi (GitHub Actions)
 
-### Workflow yang Dibuat
+Terdapat 2 workflow di `.github/workflows/` yang akan tereksekusi otomatis setiap ada Push atau Pull Request ke branch `main`, `develop`, dan `feature/**`.
 
-#### CI — Unit Testing (`ci.yml`)
-- **Trigger**: Push/PR ke `main`, `develop`, `feature/**`
-- **Steps**:
-  1. Checkout code
-  2. Setup Node.js 18
-  3. Install dependencies (`npm install`)
-  4. Jalankan unit test (`npm test`)
-  5. Upload coverage report sebagai artifact
+### CI — Unit Testing (`ci.yml`)
+Menguji fungsionalitas API menggunakan Jest dan Supertest.
+- Checkout code
+- Setup Node.js 18
+- Install dependencies (`npm install`)
+- Jalankan unit test (`npm test`)
+- Upload coverage report sebagai artifact
 
-#### CS — Security Scan (`cs.yml`)
-- **Trigger**: Push/PR ke `main`, `develop`, `feature/**`
-- **Steps**:
-  1. Checkout code
-  2. Setup Node.js 18
-  3. Install dependencies
-  4. `npm audit` untuk cek vulnerability
-  5. Dependency Review (khusus PR)
-
-### Badge Status GitHub Actions
-```markdown
-![CI](https://github.com/ClarisyaA/TugasPPL1/actions/workflows/ci.yml/badge.svg)
-![CS](https://github.com/ClarisyaA/TugasPPL1/actions/workflows/cs.yml/badge.svg)
-```
-
----
-
-## Struktur Project
-
-```
-inventory-api/
-├── .github/
-│   └── workflows/
-│       ├── ci.yml          # CI: Unit Testing
-│       └── cs.yml          # CS: Security Scan
-├── src/
-│   ├── app.js              # Express app & routes
-│   └── server.js           # Entry point
-├── tests/
-│   └── app.test.js         # Unit tests
-├── .gitignore
-├── Dockerfile
-├── docker-compose.yml
-├── package.json
-└── README.md
-```
+### CS — Security Scan (`cs.yml`)
+Memeriksa kerentanan library yang digunakan via `npm audit`.
+- Checkout code
+- Setup Node.js 18
+- Install dependencies (`npm install`)
+- Jalankan `npm audit --audit-level=high`
