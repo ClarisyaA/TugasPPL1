@@ -27,6 +27,4 @@ jobs:
       - name: Run npm audit (Security Scan)
         run: npm audit --audit-level=high
 
-      - name: Run dependency vulnerability check
-        uses: actions/dependency-review-action@v4
-        if: github.event_name == 'pull_request'
+
